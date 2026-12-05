@@ -384,6 +384,75 @@ def entity_for_event(event_type: str, device_type: str | None = None) -> str | N
     return KIND_TO_ENTITY.get(code.kind) if code else None
 
 
+#: Maps HTTP numeric codes (per category) and non-option MQTT event names to a
+#: semantic `event_type` listed in `ha/entities/events.py::*_EVENTS` `options`,
+#: because HA's MQTT event platform rejects any `event_type` not in `event_types`.
+_HTTP_EVENT_TYPE_TO_HA: dict[str, dict[str, str]] = {
+    "litter": {
+        "1": "error_start",
+        "2": "error_over",
+        "3": "work_start",
+        "4": "work_continue",
+        "5": "clean_over",
+        "6": "dump_over",
+        "7": "reset_over",
+        "8": "clean_over",
+        "9": "pet_in",
+        "10": "pet_out",
+        "11": "clean_over",
+        "13": "work_continue",
+        "14": "work_suspend",
+        "15": "work_suspend",
+        "16": "work_continue",
+        "17": "work_continue",
+        "18": "work_start",
+        "21": "reset_over",
+    },
+    "feeder": {
+        "2": "feed_over",
+        "3": "feed_start",
+        "4": "feed_over",
+        "5": "eat_start",
+    },
+    "fountain": {
+        "5": "drink_start",
+        "6": "drink_over",
+    },
+}
+
+_MQTT_EVENT_TYPE_TO_HA: dict[str, str] = {
+    "smooth_over": "clean_over",
+    "correct_over": "clean_over",
+    "sand_correct_over": "clean_over",
+    "light_over": "work_continue",
+    "spray_over": "clean_over",
+    "liquid_reset_over": "reset_over",
+    "melt_over": "clean_over",
+    "package_over": "clean_over",
+    "stop_start": "work_suspend",
+    "stop_suspend": "work_suspend",
+    "stop_continue": "work_continue",
+    "flush_over": "add_water_over",
+    "water_change_over": "add_water_over",
+}
+
+
+def ha_event_type(event_type: str, device_type: str | None = None) -> str | None:
+    """Semantic HA `event_type` name for an event, matching `event_types` options.
+
+    Returns None when `event_type` does not map to any HA event entity.
+    """
+    if not entity_for_event(event_type, device_type):
+        return None
+    key = str(event_type)
+    category = codes.category_of(device_type) or codes.DEFAULT_HTTP_CATEGORY
+    mapped = _HTTP_EVENT_TYPE_TO_HA.get(category, {}).get(key)
+    if mapped is not None:
+        return mapped
+    low = key.lower()
+    return _MQTT_EVENT_TYPE_TO_HA.get(low, low)
+
+
 #: Transport envelope, not telemetry. Every MQTT `params` carries these
 #: alongside the device's actual readings -- confirmed on a live T5, where 186
 #: of 186 `property` posts included `XDevice`.

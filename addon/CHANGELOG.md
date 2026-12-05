@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 — 2026-12-06 (Fork)
+
+- **Fix MQTT `event` entities staying `unknown`.** Removed `value_template` from `event` discovery payloads (`ha/discovery.py`) so Home Assistant parses the JSON object directly instead of failing with `ValueError: Expected JSON to be parsed as a dict got <class 'int'>`, and mapped numeric HTTP `event_type` codes (plus non-option MQTT event names) to each entity's declared semantic `event_types` via `ha_event_type()` (`events/normalize.py`, `http/handlers/stubs.py`, `mqtt/bridge.py`).
+- **Fork add-on packaging.** Pointed `repository.yaml` and `addon/config.yaml` at `Mariuss811/petkit-local` and removed `image:` from `addon/config.yaml` so Home Assistant Supervisor builds locally from `addon/Dockerfile`.
+
 ## 2.1.0 — 2026-08-12
 
 The YumShare Dual-Hopper (D4SH) camera feeder is now confirmed working, and most

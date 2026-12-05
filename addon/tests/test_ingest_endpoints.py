@@ -345,3 +345,41 @@ async def test_upload_file_info_skips_disabled_capability():
             assert media["status"] == "skipped"
         finally:
             await client.close()
+
+
+async def test_http_event_report_publishes_semantic_event_type():
+    """HTTP dev_event_report sends numeric codes; HA event entities must receive
+    the semantic event_type name (e.g. work_start, pet_out), never '3' or '10'."""
+    class _CapturingEventPublisher(_FakePetPublisher):
+        def __init__(self):
+            super().__init__()
+            self.events = []
+
+        async def publish_event(self, device, suffix, event_type, attrs=None):
+            self.events.append((device.petkit_id, suffix, event_type, attrs))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        reg = DeviceRegistry()
+        reg.get_or_create(petkit_id=400129908, device_type="t4", serial_number="SN400")
+        store = EventStore(Path(tmp) / "petkit.db")
+        fake_pub = _CapturingEventPublisher()
+
+        app = create_app(reg, dict(CONFIG))
+        app["event_store"] = store
+        app["ha_publisher"] = fake_pub
+
+        from aiohttp.test_utils import TestClient, TestServer
+        client = TestClient(TestServer(app))
+        await client.start_server()
+        try:
+            hdr = {"X-Device": "id=400129908&nonce=n1&timestamp=1700000000&type=T4&sign=s"}
+            r1 = await client.post("/6/t4/dev_event_report", headers=hdr,
+                                   data="event_type=3&event_id=e1&content=%7B%22action%22%3A0%7D")
+            assert r1.status == 200
+            r2 = await client.post("/6/t4/dev_event_report", headers=hdr,
+                                   data="event_type=10&event_id=e2&content=%7B%22pet_weight%22%3A5500%7D")
+            assert r2.status == 200
+            assert (400129908, "cleaning_event", "work_start", {"action": 0}) in fake_pub.events
+            assert (400129908, "toilet_event", "pet_out", {"pet_weight": 5500}) in fake_pub.events
+        finally:
+            await client.close()

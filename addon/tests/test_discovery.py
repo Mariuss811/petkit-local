@@ -212,3 +212,17 @@ def test_litter_weight_is_published_in_the_unit_the_device_reports():
     # between the two is the tell that one of them is wrong.
     _, pet = next((e, p) for e, p in _build_all(d) if e.key == "pet_weight")
     assert pet["unit_of_measurement"] == p["unit_of_measurement"]
+
+
+def test_event_entities_omit_value_template_for_ha_json_dict_parsing():
+    """HA's MQTT event platform parses the topic payload as a JSON dict and
+    pops `event_type`; a value_template rendering a scalar string fails with
+    `ValueError: Expected JSON to be parsed as a dict got <class 'int'>`."""
+    for dt in ("t4", "t5", "d4sh", "w7h"):
+        d = Device(device_type=dt, petkit_id=1, serial_number="SN")
+        ev_entities = [(e, p) for e, p in _build_all(d) if e.component == "event"]
+        assert ev_entities, f"{dt} should declare event entities"
+        for e, p in ev_entities:
+            assert "value_template" not in p, f"{dt}/{e.key} must not set value_template"
+            assert p["state_topic"] == f"petkit-local/1/event/{e.unique_id_suffix}"
+            assert p["event_types"] == e.options and len(p["event_types"]) > 0
