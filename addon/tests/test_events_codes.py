@@ -313,3 +313,39 @@ def test_litter_ble_relay_codes_are_system_detail():
 def test_feed_result_9_is_mapped():
     """Observed on a live D4SH with empty hoppers."""
     assert 9 in codes.FEED_RESULT
+
+
+def test_every_event_code_maps_to_declared_ha_event_type():
+    """Every code that fires an HA event entity must emit an `event_type`
+    listed in that entity's `event_types` (`options`), otherwise HA rejects it."""
+    from petkit_local.devices.base import Device
+    from petkit_local.events.ingest import entity_for_event, ha_event_type
+    from petkit_local.ha.categories import get_entities_for_device
+    from petkit_local.utils.const import DEVICE_TYPES_ALL
+
+    assert ha_event_type("3", "t4") == "work_start"
+    assert ha_event_type("18", "t4") == "work_start"
+    assert ha_event_type("5", "t4") == "clean_over"
+    assert ha_event_type("6", "t4") == "dump_over"
+    assert ha_event_type("10", "t4") == "pet_out"
+    assert ha_event_type("2", "t4") == "error_over"
+    assert ha_event_type("2", "d4h") == "feed_over"
+    assert ha_event_type("6", "w7h") == "drink_over"
+    assert ha_event_type("20", "t4") is None
+
+    for dt in DEVICE_TYPES_ALL:
+        d = Device(device_type=dt, petkit_id=1, serial_number="SN")
+        ev_options = {
+            e.key: set(e.options)
+            for e in get_entities_for_device(d)
+            if e.component == "event"
+        }
+        if not ev_options:
+            continue
+        for code_key in codes.codes_for(dt):
+            suffix = entity_for_event(code_key, dt)
+            if suffix and suffix in ev_options:
+                ha_et = ha_event_type(code_key, dt)
+                assert ha_et in ev_options[suffix], (
+                    f"{dt} code {code_key!r} -> {ha_et!r} not in {suffix} options {ev_options[suffix]}"
+                )

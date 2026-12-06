@@ -243,9 +243,12 @@ def build_discovery_payload(
     elif entity.component == "event":
         # Momentary HA event entity. Reads a dedicated non-retained topic where
         # the bridge fires {"event_type": ...} when the device reports an event.
+        # No value_template: HA's MQTT event platform parses the JSON object
+        # directly and pops `event_type`; a template rendering a scalar string
+        # fails `json_loads_object` with ValueError.
         payload["state_topic"] = f"petkit-local/{device_id}/event/{entity.unique_id_suffix}"
         payload["event_types"] = entity.options
-        payload["value_template"] = "{{ value_json.event_type }}"
+        payload.pop("value_template", None)
 
     elif entity.component == "image":
         # Raw (non-base64) image bytes retained on `image_topic` — no
