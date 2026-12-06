@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 — 2026-12-06 (Fork)
+
+- **Fix `amqtt` `_create_ssl_context` binding (`mqtt/broker.py`).** Bind `_orig = broker._create_ssl_context` on the instance instead of `Broker._create_ssl_context`, fixing `TypeError: Broker._create_ssl_context() missing 1 required positional argument: 'listener'` with newer `amqtt` releases.
+
 ## 2.1.1 — 2026-12-06 (Fork)
 
 - **Fix MQTT `event` entities staying `unknown`.** Removed `value_template` from `event` discovery payloads (`ha/discovery.py`) so Home Assistant parses the JSON object directly instead of failing with `ValueError: Expected JSON to be parsed as a dict got <class 'int'>`, and mapped numeric HTTP `event_type` codes (plus non-option MQTT event names) to each entity's declared semantic `event_types` via `ha_event_type()` (`events/normalize.py`, `http/handlers/stubs.py`, `mqtt/bridge.py`).
