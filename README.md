@@ -83,6 +83,8 @@ other model below is inference until the same is true of it.
 
 Confirmed is not the same as complete: there can still be bugs, and features that are missing.
 
+> **Fork note (`Mariuss811/petkit-local`):** On a live Pura Max 2 (`t4`, FW 1.652), `start_action: 6` triggers litter-level calibration/reset (`sandPercent` → 100 %, `workingState: 6`). This fork exposes a T4-only **Reset Litter** button (`reset_litter` → `start_action: 6`) and relabels `WORK_MODES[6]` from `"reset deodorant"` to `"reset litter"` (note: `WORK_MODES[6]` is shared across litter box models).
+
 **Should work.** Same firmware family, and the protocol was verified against their firmware — but
 nobody has run one.
 
@@ -101,7 +103,7 @@ to sit at "unknown".
 | Product | Codename | Camera | On-device AI |
 |---|---|---|---|
 | Pura X | T3 | — | — |
-| Pura Max | T4 | — | — |
+| Pura Max / Pura Max 2 | T4 | — | — |
 | YumShare Solo | D4H | ✅ | — |
 | YumShare Solo 2 | D4H | ✅ | ✅ |
 | YumShare Dual-Hopper 2 | D4SH | ✅ | ✅ |

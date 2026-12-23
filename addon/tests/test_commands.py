@@ -164,6 +164,14 @@ def test_litter_action_codes_match_reference():
         assert env["params"] == {akey: code}, key
 
 
+def test_t4_reset_litter_action():
+    d = Device(device_type="t4", petkit_id=1, serial_number="T4")
+    idx = _settable_index(d)
+    suffix, env = handle_ha_command(d, idx["reset_litter"], "")
+    assert suffix == "start"
+    assert env["params"] == {"start_action": 6}
+
+
 def test_feed_uses_feed_realtime_topic():
     d = Device(device_type="d4h", petkit_id=2, serial_number="F")
     idx = _settable_index(d)

@@ -835,7 +835,7 @@ WORK_MODES: dict[int, str] = {
     3: "resetting",
     4: "leveling",
     5: "calibrating",
-    6: "reset deodorant",
+    6: "reset litter",
     7: "light cycle",
     8: "reset max deodorant",
     9: "maintenance",

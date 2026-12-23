@@ -192,6 +192,8 @@ LITTER_ACTIONS = {
     "maintenance_stop": lambda device: _litter_end(9),
     # enum-consistent (pypetkitapi codes; delivery via start, best-effort)
     "level_litter": lambda device: _litter_start(4),
+    # confirmed live on T4 (FW 1.652): calibrates litter level (sandPercent -> 100%, workingState 6)
+    "reset_litter": lambda device: _litter_start(6),
     "reset_n50": lambda device: _litter_start(8),
     "reset_n60": lambda device: _litter_start(10),
     # Confirmed by isolated taps in the app on a T6 (`codes.LITTER_START_ACTIONS`).

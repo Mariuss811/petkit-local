@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.3 — 2026-12-23 (Fork)
+
+- **Fix `WORK_MODES[6]` label (`events/codes.py`).** Relabelled `workingState: 6` from `"reset deodorant"` to `"reset litter"` based on live Pura Max 2 (`t4`, FW 1.652) verification.
+- **Add T4 `reset_litter` button (`ha/commands.py`, `ha/entities/buttons.py`, `ha/categories.py`).** Added `reset_litter` (`start_action: 6`, litter-level calibration/reset to 100 %) scoped to `t4` devices.
+
 ## 2.1.2 — 2026-12-06 (Fork)
 
 - **Fix `amqtt` `_create_ssl_context` binding (`mqtt/broker.py`).** Bind `_orig = broker._create_ssl_context` on the instance instead of `Broker._create_ssl_context`, fixing `TypeError: Broker._create_ssl_context() missing 1 required positional argument: 'listener'` with newer `amqtt` releases.

@@ -59,6 +59,12 @@ LITTER_T6_BUTTONS = [
               icon="mdi:door-open"),
 ]
 
+#: Pura Max / Pura Max 2 (T4) only — confirmed live on FW 1.652: `start_action: 6`
+#: calibrates/resets the litter level (`sandPercent` -> 100%, `workingState: 6`).
+LITTER_T4_BUTTONS = [
+    EntityDef(component="button", key="reset_litter", name="Reset Litter", icon="mdi:restart"),
+]
+
 FEEDER_BUTTONS = [
     EntityDef(component="button", key="feed", name="Feed", icon="mdi:food"),
     EntityDef(component="button", key="reset_desiccant", name="Reset Desiccant", icon="mdi:restart"),

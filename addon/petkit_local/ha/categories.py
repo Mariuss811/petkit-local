@@ -26,7 +26,7 @@ from petkit_local.ha.discovery import EntityDef
 from petkit_local.ha.entities.buttons import (
     FEEDER_BUTTONS, FEEDER_CAMERA_BUTTONS, FEEDER_DUAL_BUTTONS,
     FOUNTAIN_BUTTONS, FOUNTAIN_W7H_BUTTONS,
-    LITTER_BUTTONS, LITTER_CAMERA_BUTTONS, LITTER_T6_BUTTONS,
+    LITTER_BUTTONS, LITTER_CAMERA_BUTTONS, LITTER_T4_BUTTONS, LITTER_T6_BUTTONS,
 )
 from petkit_local.ha.entities.camera import CAMERA_ENTITIES
 from petkit_local.ha.entities.events import (
@@ -186,6 +186,8 @@ CATEGORY_SPECS: dict[str, CategorySpec] = {
         ),
         camera_state_topics=("move_detect", "pet_detect"),
         model_entities=(
+            # Confirmed live on T4 (FW 1.652): start_action 6 resets/calibrates litter level.
+            ("t4", (*LITTER_T4_BUTTONS,)),
             # The Purobot Ultra is the only litter box with a bagging
             # mechanism, and the only one that reports its state.
             ("t6", (*LITTER_T6_BUTTONS, *LITTER_PACKAGING_SENSORS)),
